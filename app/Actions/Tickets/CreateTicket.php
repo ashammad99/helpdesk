@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\TicketEvent;
 use App\Enums\TicketPriority;
 use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
@@ -9,6 +10,7 @@ use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\SlaCalculator;
+use App\Services\TicketActivity;
 use App\Services\TicketReferenceGenerator;
 use Illuminate\Support\Facades\DB;
 
@@ -24,6 +26,7 @@ class CreateTicket
     public function __construct(
         private readonly TicketReferenceGenerator $references,
         private readonly SlaCalculator $sla,
+        private readonly TicketActivity $activity,
     ) {}
 
     public function handle(
@@ -53,6 +56,11 @@ class CreateTicket
 
             $this->sla->apply($ticket);
             $ticket->save();
+
+            $this->activity->record($ticket, TicketEvent::Created, $requester, [
+                'status' => $ticket->status->value,
+                'priority' => $ticket->priority->value,
+            ]);
 
             return $ticket;
         }, TicketReferenceGenerator::TRANSACTION_ATTEMPTS);

@@ -10,10 +10,14 @@ use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * A support request.
@@ -44,6 +48,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read Category|null $category
  * @property-read User $requester
  * @property-read User|null $assignee
+ * @property-read Collection<int, TicketComment> $comments
+ * @property-read Collection<int, Activity> $activities
  */
 #[Fillable(['subject', 'description', 'category_id'])]
 class Ticket extends Model
@@ -89,6 +95,26 @@ class Ticket extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    /**
+     * All comments, including internal notes: filter with publicOnly() for requesters.
+     *
+     * @return HasMany<TicketComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TicketComment::class);
+    }
+
+    /**
+     * Audit trail of status, priority and assignment changes (the ticket timeline).
+     *
+     * @return MorphMany<Activity, $this>
+     */
+    public function activities(): MorphMany
+    {
+        return $this->morphMany(Activity::class, 'subject');
     }
 
     /**

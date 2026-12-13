@@ -25,6 +25,13 @@ return [
         'agent' => 'Logged by agent',
     ],
 
+    'ticket_event' => [
+        'created' => 'Ticket created',
+        'status_changed' => 'Status changed',
+        'priority_changed' => 'Priority changed',
+        'assigned' => 'Assignment changed',
+    ],
+
     'role' => [
         'requester' => 'Employee',
         'agent' => 'Technician',

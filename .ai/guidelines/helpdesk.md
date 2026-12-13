@@ -44,7 +44,10 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - `sla_due_at` = created_at + matching `sla_policies.resolution_minutes`, recalculated when priority changes. 24/7 clock in Phase 1.
 - `first_response_at` is set on the first PUBLIC comment by an agent/admin (not the requester, not internal notes).
 - Tickets `resolved` for 7+ days are auto-closed by the scheduled `tickets:auto-close` command.
-- Every change to status, priority or assignee is recorded in the activity log and rendered as the ticket timeline.
+- Every change to status, priority or assignee is recorded in the activity log (log name `ticket`, events from `App\Enums\TicketEvent`, written ONLY via `App\Services\TicketActivity` with an explicit causer; `null` = system) and rendered as the ticket timeline (`$ticket->activities`).
+- Workflow actions in `App\Actions\Tickets`: `ChangeTicketStatus`, `ChangeTicketPriority`, `AssignTicket`, `AddTicketComment`, `ReopenTicket`, `CloseStaleResolvedTickets`. Each takes the acting `User`, authorizes with `Gate::forUser($actor)` against a row-locked fresh copy of the ticket (`Concerns\LocksTicket`), so UI, commands and future APIs share one enforcement point. `ChangeTicketStatus::transition()` skips authorization and is only for already-authorized or system callers.
+- Assigning a `new` ticket opens it. Assignees must be active staff (`ValidationException` on `assignee`).
+- Comments: `ticket_comments.is_internal` marks staff-only notes; show requesters only `$ticket->comments()->publicOnly()`.
 - Notifications are queued (`ShouldQueue`): requester on status change and new public comment; agent on assignment.
 
 ## Attachments

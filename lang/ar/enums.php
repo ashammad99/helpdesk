@@ -25,6 +25,13 @@ return [
         'agent' => 'سجّلها فني',
     ],
 
+    'ticket_event' => [
+        'created' => 'تم إنشاء التذكرة',
+        'status_changed' => 'تم تغيير الحالة',
+        'priority_changed' => 'تم تغيير الأولوية',
+        'assigned' => 'تم تغيير الإسناد',
+    ],
+
     'role' => [
         'requester' => 'موظف',
         'agent' => 'فني دعم',
