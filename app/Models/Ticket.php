@@ -102,6 +102,20 @@ class Ticket extends Model
     }
 
     /**
+     * Tickets the user may see: staff see all, requesters only their own.
+     * Must match TicketPolicy::view() — use it for every ticket list.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if (! $user->isStaff()) {
+            $query->where('requester_id', $user->id);
+        }
+    }
+
+    /**
      * Tickets still being worked on (not resolved or closed).
      *
      * @param  Builder<self>  $query
