@@ -4,13 +4,13 @@ namespace App\Models;
 
 use App\Enums\TicketPriority;
 use App\Models\Concerns\HasLocalizedName;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
  * A ticket category (e.g. "Network", "Printers"). Names are stored in both languages
@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string $name_en
  * @property TicketPriority $default_priority
  * @property bool $is_active
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['name_ar', 'name_en', 'default_priority', 'is_active'])]
 class Category extends Model

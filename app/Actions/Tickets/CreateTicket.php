@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Actions\Tickets;
+
+use App\Enums\TicketPriority;
+use App\Enums\TicketSource;
+use App\Enums\TicketStatus;
+use App\Models\Category;
+use App\Models\Ticket;
+use App\Models\User;
+use App\Services\SlaCalculator;
+use App\Services\TicketReferenceGenerator;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Opens a new ticket for a requester.
+ *
+ * Requesters do not choose a priority: it comes from the category's default (medium without one),
+ * and agents can change it later. Reference and SLA deadline are issued in the same transaction
+ * as the insert.
+ */
+class CreateTicket
+{
+    public function __construct(
+        private readonly TicketReferenceGenerator $references,
+        private readonly SlaCalculator $sla,
+    ) {}
+
+    public function handle(
+        User $requester,
+        string $subject,
+        string $description,
+        ?Category $category = null,
+        TicketSource $source = TicketSource::Web,
+    ): Ticket {
+        return DB::transaction(function () use ($requester, $subject, $description, $category, $source): Ticket {
+            $now = now();
+
+            $ticket = new Ticket([
+                'subject' => trim($subject),
+                'description' => trim($description),
+                'category_id' => $category?->id,
+            ]);
+
+            $ticket->forceFill([
+                'reference' => $this->references->next($now),
+                'status' => TicketStatus::New,
+                'priority' => $category->default_priority ?? TicketPriority::Medium,
+                'source' => $source,
+                'requester_id' => $requester->id,
+                'created_at' => $now,
+            ]);
+
+            $this->sla->apply($ticket);
+            $ticket->save();
+
+            return $ticket;
+        }, TicketReferenceGenerator::TRANSACTION_ATTEMPTS);
+    }
+}
