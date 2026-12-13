@@ -206,6 +206,8 @@ return [
         'code' => 'code',
         'recovery_code' => 'recovery code',
         'locale' => 'language',
+        'attachments' => 'attachments',
+        'attachments.*' => 'attachment',
     ],
 
 ];

@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private files (ticket attachments) are only served by AttachmentController after a policy check.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

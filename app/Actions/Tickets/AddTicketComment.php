@@ -8,6 +8,7 @@ use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -20,14 +21,21 @@ class AddTicketComment
 {
     use LocksTicket;
 
-    public function __construct(private readonly ChangeTicketStatus $statuses) {}
+    public function __construct(
+        private readonly ChangeTicketStatus $statuses,
+        private readonly StoreAttachments $attachments,
+    ) {}
 
     /**
+     * Attachments on an internal note are as private as the note.
+     *
+     * @param  array<array-key, UploadedFile>  $attachments
+     *
      * @throws AuthorizationException
      */
-    public function handle(User $author, Ticket $ticket, string $body, bool $internal = false): TicketComment
+    public function handle(User $author, Ticket $ticket, string $body, bool $internal = false, array $attachments = []): TicketComment
     {
-        return $this->withLockedTicket($ticket, function (Ticket $locked) use ($author, $body, $internal): TicketComment {
+        return $this->withLockedTicket($ticket, function (Ticket $locked) use ($author, $body, $internal, $attachments): TicketComment {
             Gate::forUser($author)->authorize($internal ? 'addInternalNote' : 'comment', $locked);
 
             $comment = new TicketComment(['body' => trim($body)]);
@@ -36,6 +44,8 @@ class AddTicketComment
                 'user_id' => $author->id,
                 'is_internal' => $internal,
             ])->save();
+
+            $this->attachments->handle($author, $comment, $attachments);
 
             if ($internal) {
                 return $comment;

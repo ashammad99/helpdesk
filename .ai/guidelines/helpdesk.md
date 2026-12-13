@@ -51,8 +51,12 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - Notifications are queued (`ShouldQueue`): requester on status change and new public comment; agent on assignment.
 
 ## Attachments
-- Polymorphic (`ticket` or `ticket_comment`), stored on the private `local` disk under random filenames, served only through an authorized controller.
-- Allowed: jpg, jpeg, png, webp, pdf, txt, log, docx, xlsx. Validate the real MIME type (`mimetypes:`) as well as the extension. Max 10 MB per file, 5 files per upload.
+
+- Polymorphic `attachments` (`ticket` or `ticket_comment`), stored by `App\Actions\Tickets\StoreAttachments` on the private `local` disk (`storage/app/private`, `serve => false`) as `attachments/{Y}/{m}/{uuid}.{ext}`. Pass uploads through `CreateTicket` / `AddTicketComment` (`attachments:` argument); never store files elsewhere.
+- Validation: `App\Rules\AllowedAttachment::rules()` (max 5 files, 10 MB each). The rule checks the extension AND the real content type detected by finfo, per extension (jpg, jpeg, png, webp, pdf, txt, log, docx, xlsx). docx/xlsx that finfo reports as `application/zip` are accepted only if the archive contains the Office main part. Never trust the client MIME type. `StoreAttachments` re-validates (defence in depth).
+- Served only by `AttachmentController` (`attachments.show`) after `AttachmentPolicy::view` (ticket visibility; internal-note attachments are staff-only; deleted tickets' files are not served). Images inline, everything else as a download, always with `nosniff` and a `sandbox` CSP.
+- Polymorphic types use the enforced morph map in `AppServiceProvider` (`user`, `ticket`, `ticket_comment`, `attachment`): add new morphable models there.
+- In tests use the real-content helpers in `tests/Pest.php` (`pngUpload()`, `pdfUpload()`, `officeUpload()`, `zipUpload()`, `uploadWithContent()`), not `UploadedFile::fake()`, whose MIME type comes from the file name.
 
 ## Architecture
 - Thin Livewire components and controllers: business logic lives in `app/Actions/*` (single-purpose classes with a `handle()` method) and `app/Services/*`.

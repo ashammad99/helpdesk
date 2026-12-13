@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\SlaCalculator;
 use App\Services\TicketActivity;
 use App\Services\TicketReferenceGenerator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,16 +28,21 @@ class CreateTicket
         private readonly TicketReferenceGenerator $references,
         private readonly SlaCalculator $sla,
         private readonly TicketActivity $activity,
+        private readonly StoreAttachments $attachments,
     ) {}
 
+    /**
+     * @param  array<array-key, UploadedFile>  $attachments
+     */
     public function handle(
         User $requester,
         string $subject,
         string $description,
         ?Category $category = null,
         TicketSource $source = TicketSource::Web,
+        array $attachments = [],
     ): Ticket {
-        return DB::transaction(function () use ($requester, $subject, $description, $category, $source): Ticket {
+        return DB::transaction(function () use ($requester, $subject, $description, $category, $source, $attachments): Ticket {
             $now = now();
 
             $ticket = new Ticket([
@@ -61,6 +67,8 @@ class CreateTicket
                 'status' => $ticket->status->value,
                 'priority' => $ticket->priority->value,
             ]);
+
+            $this->attachments->handle($requester, $ticket, $attachments);
 
             return $ticket;
         }, TicketReferenceGenerator::TRANSACTION_ATTEMPTS);

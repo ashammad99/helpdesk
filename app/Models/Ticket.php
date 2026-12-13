@@ -50,6 +50,7 @@ use Spatie\Activitylog\Models\Activity;
  * @property-read User|null $assignee
  * @property-read Collection<int, TicketComment> $comments
  * @property-read Collection<int, Activity> $activities
+ * @property-read Collection<int, Attachment> $attachments
  */
 #[Fillable(['subject', 'description', 'category_id'])]
 class Ticket extends Model
@@ -105,6 +106,14 @@ class Ticket extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(TicketComment::class);
+    }
+
+    /**
+     * @return MorphMany<Attachment, $this>
+     */
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachable');
     }
 
     /**

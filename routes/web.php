@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\UpdateLocaleController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,8 @@ Route::put('locale', UpdateLocaleController::class)
 
 Route::middleware(['auth'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::get('attachments/{attachment}', AttachmentController::class)->name('attachments.show');
 });
 
 require __DIR__.'/settings.php';

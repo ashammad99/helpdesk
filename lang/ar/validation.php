@@ -195,6 +195,8 @@ return [
         'code' => 'الرمز',
         'recovery_code' => 'رمز الاسترداد',
         'locale' => 'اللغة',
+        'attachments' => 'المرفقات',
+        'attachments.*' => 'المرفق',
     ],
 
 ];
