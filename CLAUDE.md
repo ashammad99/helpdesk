@@ -30,7 +30,8 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 
 ## Roles & access
 
-- Roles: `requester`, `agent`, `admin` (backed by the `App\Enums\Role` enum).
+- Roles: `requester`, `agent`, `admin` (backed by the `App\Enums\Role` enum; spatie role names = enum values, created by `RoleSeeder`). Use `$user->hasRole(Role::Agent)`, `isAdmin()`, `isAgent()`, `isStaff()`, `primaryRole()`; spatie's `User::role('agent')` scope is available (do not add a `role()` method to `User`). In tests use factory states `requester()`, `agent()`, `admin()`, `inactive()`.
+- Deactivation: `users.is_active` (default true). Deactivated users cannot log in (`App\Actions\Auth\AuthenticateUser`, registered with `Fortify::authenticateUsing`) and are signed out mid-session by `EnsureUserIsActive`. Never delete users — their tickets, comments and audit history must remain.
 - requester: creates tickets, sees ONLY their own tickets, adds public comments, can reopen their own `resolved` ticket (not `closed`). A requester comment on a `pending_user` ticket moves it to `in_progress`.
 - agent: can VIEW all tickets, but can only ACT (status, priority, comments, internal notes, self-assign) on tickets that are unassigned or assigned to them.
 - admin: everything, including reassigning tickets owned by another agent and managing categories, departments, SLA policies and users.
@@ -66,6 +67,7 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - Validate all input (Form Requests or Livewire validation). Models use explicit `$fillable` (via `#[Fillable]`); never `$guarded = []`. Never pass `$request->all()` to `create`/`update`.
 - Eager load relations to avoid N+1. Indexes exist on tickets `status`, `priority`, `assignee_id`, `requester_id`, `sla_due_at`.
 - Cast enum columns to their enum classes; store enum values as strings.
+- Admin-managed reference data (departments, categories) stores names in both languages (`name_ar`, `name_en`); display it with `$model->name()` from the `Models\Concerns\HasLocalizedName` trait.
 
 ## Testing
 
