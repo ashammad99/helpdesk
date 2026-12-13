@@ -6,6 +6,7 @@ use App\Enums\Locale;
 use App\Enums\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,7 +38,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
@@ -55,6 +56,14 @@ class User extends Authenticatable
             'locale' => Locale::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Emails and other notifications are rendered in the user's chosen language.
+     */
+    public function preferredLocale(): string
+    {
+        return $this->locale->value;
     }
 
     /**

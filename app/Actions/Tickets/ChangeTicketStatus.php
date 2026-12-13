@@ -9,6 +9,7 @@ use App\Exceptions\InvalidStatusTransition;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\TicketActivity;
+use App\Services\TicketNotifier;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 
@@ -20,7 +21,10 @@ class ChangeTicketStatus
 {
     use LocksTicket;
 
-    public function __construct(private readonly TicketActivity $activity) {}
+    public function __construct(
+        private readonly TicketActivity $activity,
+        private readonly TicketNotifier $notifier,
+    ) {}
 
     /**
      * @throws AuthorizationException
@@ -63,5 +67,7 @@ class ChangeTicketStatus
             'from' => $from->value,
             'to' => $to->value,
         ] + $context);
+
+        $this->notifier->statusChanged($ticket, $from, $to, $causer, automatic: (bool) ($context['automatic'] ?? false));
     }
 }

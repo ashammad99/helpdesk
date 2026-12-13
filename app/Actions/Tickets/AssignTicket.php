@@ -8,6 +8,7 @@ use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\TicketActivity;
+use App\Services\TicketNotifier;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +24,7 @@ class AssignTicket
     public function __construct(
         private readonly ChangeTicketStatus $statuses,
         private readonly TicketActivity $activity,
+        private readonly TicketNotifier $notifier,
     ) {}
 
     /**
@@ -52,6 +54,10 @@ class AssignTicket
                 'from' => $from,
                 'to' => $assignee?->id,
             ]);
+
+            if ($assignee !== null) {
+                $this->notifier->assigned($locked, $assignee, $actor);
+            }
 
             if ($assignee !== null && $locked->status === TicketStatus::New) {
                 $this->statuses->transition($locked, TicketStatus::Open, $actor);

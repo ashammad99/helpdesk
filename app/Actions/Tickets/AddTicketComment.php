@@ -7,6 +7,7 @@ use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\User;
+use App\Services\TicketNotifier;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,7 @@ class AddTicketComment
     public function __construct(
         private readonly ChangeTicketStatus $statuses,
         private readonly StoreAttachments $attachments,
+        private readonly TicketNotifier $notifier,
     ) {}
 
     /**
@@ -46,6 +48,7 @@ class AddTicketComment
             ])->save();
 
             $this->attachments->handle($author, $comment, $attachments);
+            $this->notifier->commented($locked, $comment);
 
             if ($internal) {
                 return $comment;

@@ -60,7 +60,9 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - Workflow actions in `App\Actions\Tickets`: `ChangeTicketStatus`, `ChangeTicketPriority`, `AssignTicket`, `AddTicketComment`, `ReopenTicket`, `CloseStaleResolvedTickets`. Each takes the acting `User`, authorizes with `Gate::forUser($actor)` against a row-locked fresh copy of the ticket (`Concerns\LocksTicket`), so UI, commands and future APIs share one enforcement point. `ChangeTicketStatus::transition()` skips authorization and is only for already-authorized or system callers.
 - Assigning a `new` ticket opens it. Assignees must be active staff (`ValidationException` on `assignee`).
 - Comments: `ticket_comments.is_internal` marks staff-only notes; show requesters only `$ticket->comments()->publicOnly()`.
-- Notifications are queued (`ShouldQueue`): requester on status change and new public comment; agent on assignment.
+- Notifications (`App\Notifications`, extending `TicketNotification`) implement `ShouldQueueAfterCommit`, so nothing is sent for a rolled-back change. Requester: status change, new public staff reply. Agent: assigned by someone else. Who gets what is decided ONLY in `App\Services\TicketNotifier` (called by the actions): nobody is emailed about their own action, deactivated users never, internal notes never.
+- Emails render in the recipient's language (`User` implements `HasLocalePreference`); the published mail views in `resources/views/vendor/{mail,notifications}` use our translation keys (`notifications.mail.*`) and set `dir` from `Locale::current()`. Escape user-entered text in mail lines with `TicketNotification::plain()` (Markdown). Ticket links point to `tickets/{reference}`: the Step 10 ticket route must use that path.
+- Test notification rules with `Notification::fake()`; test after-commit delivery end to end WITHOUT the fake (it records before commit), using the `array` mailer.
 
 ## Attachments
 
