@@ -1,0 +1,63 @@
+# IT Helpdesk — Project Conventions
+
+Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests and documentation matter as much as features.
+
+## Stack
+- Laravel 13, PHP 8.3+, Livewire 4 starter kit (Flux UI, Fortify auth), Tailwind CSS 4.
+- MySQL in development; tests run on in-memory SQLite. Keep every query DB-agnostic (must also work on PostgreSQL): no raw `TIMESTAMPDIFF`, `DATE_FORMAT`, `IFNULL` etc. Prefer Eloquent/query builder; compute date diffs in PHP when needed.
+- `spatie/laravel-permission` for roles, `spatie/laravel-activitylog` for the audit trail.
+- Pest 4 for tests. Larastan + Pint must pass (`composer test` runs lint, types and tests).
+
+## Localization
+- Arabic (`ar`) is the default locale and renders RTL; English (`en`) is LTR. `App\Enums\Locale` is the single source of truth for supported locales and text direction (`Locale::current()->direction()` feeds `<html dir>`).
+- ALL user-facing strings are translated. No hardcoded text in Blade, Livewire, notifications, validation messages or enums.
+  - Our own strings: short dotted keys in group files `lang/{ar,en}/<group>.php` (e.g. `__('tickets.create.title')`). Add every key to BOTH languages with the same `:placeholders`.
+  - Starter-kit strings keep their English-sentence keys (`__('Log in')`) and are translated in `lang/ar.json`.
+  - Livewire `#[Title('...')]` values are translated in `partials/head.blade.php`, so they must also be translation keys.
+  - `tests/Feature/Localization/TranslationCoverageTest.php` fails the build on any missing, stale or mismatched key — keep it green.
+- The user's locale is stored on `users.locale` (cast to `Locale`) and applied by the `SetLocale` middleware (user preference → session → default). Guests switch via the `locale.update` route; use `<x-locale-switcher />` for the UI.
+- Use logical Tailwind utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) — never `ml-*`/`mr-*`/`left-*`/`right-*` — so layouts flip correctly in RTL.
+
+## Roles & access
+- Roles: `requester`, `agent`, `admin` (backed by the `App\Enums\Role` enum).
+- requester: creates tickets, sees ONLY their own tickets, adds public comments, can reopen their own `resolved` ticket (not `closed`). A requester comment on a `pending_user` ticket moves it to `in_progress`.
+- agent: can VIEW all tickets, but can only ACT (status, priority, comments, internal notes, self-assign) on tickets that are unassigned or assigned to them.
+- admin: everything, including reassigning tickets owned by another agent and managing categories, departments, SLA policies and users.
+- Enforce access with Policies (`authorize()` / `Gate`) on every route, Livewire action and download — never rely on hidden buttons. A requester opening another user's ticket URL must get 403. Internal notes must never be visible to requesters.
+- Public registration is disabled. `DEMO_MODE=true` (`config('app.demo_mode')`) shows quick-login buttons for seeded users on the login page; it must be false in production.
+
+## Domain rules
+- Enums live in `app/Enums`: `TicketStatus`, `TicketPriority`, `TicketSource`, `Role`. Each exposes `label()` (translated) and `color()` (Tailwind/Flux badge color).
+- Allowed status transitions are defined ONLY in `TicketStatus::allowedTransitions()`; invalid transitions throw `InvalidStatusTransition`:
+  - new → open, in_progress, pending_user, resolved
+  - open → in_progress, pending_user, resolved
+  - in_progress → open, pending_user, resolved
+  - pending_user → in_progress, resolved
+  - resolved → closed, open (reopen)
+  - closed → (terminal)
+- `resolved_at` / `closed_at` are set (and cleared on reopen) by the status-change action.
+- Ticket `reference` format `HD-{YYYY}-{00042}`, sequential per year, generated via a row-locked `ticket_sequences` table inside a transaction.
+- `sla_due_at` = created_at + matching `sla_policies.resolution_minutes`, recalculated when priority changes. 24/7 clock in Phase 1.
+- `first_response_at` is set on the first PUBLIC comment by an agent/admin (not the requester, not internal notes).
+- Tickets `resolved` for 7+ days are auto-closed by the scheduled `tickets:auto-close` command.
+- Every change to status, priority or assignee is recorded in the activity log and rendered as the ticket timeline.
+- Notifications are queued (`ShouldQueue`): requester on status change and new public comment; agent on assignment.
+
+## Attachments
+- Polymorphic (`ticket` or `ticket_comment`), stored on the private `local` disk under random filenames, served only through an authorized controller.
+- Allowed: jpg, jpeg, png, webp, pdf, txt, log, docx, xlsx. Validate the real MIME type (`mimetypes:`) as well as the extension. Max 10 MB per file, 5 files per upload.
+
+## Architecture
+- Thin Livewire components and controllers: business logic lives in `app/Actions/*` (single-purpose classes with a `handle()` method) and `app/Services/*`.
+- Validate all input (Form Requests or Livewire validation). Models use explicit `$fillable` (via `#[Fillable]`); never `$guarded = []`. Never pass `$request->all()` to `create`/`update`.
+- Eager load relations to avoid N+1. Indexes exist on tickets `status`, `priority`, `assignee_id`, `requester_id`, `sla_due_at`.
+- Cast enum columns to their enum classes; store enum values as strings.
+
+## Testing
+- Pest feature tests for policies (who can see/do what), status transitions, reference generation, SLA calculation, `first_response_at`, auto-close, attachments and notifications.
+- Use factories with states (e.g. `User::factory()->agent()`, `Ticket::factory()->resolved()`).
+- Run `php artisan test --compact` after every change; run `vendor/bin/pint --dirty` before committing.
+
+## Workflow
+- Build in small steps; after each: run migrations + tests, then propose a Conventional Commit message (`feat:`, `fix:`, `test:`, `chore:`, `docs:`).
+- `.env` is never committed. Production must use `APP_DEBUG=false`.
