@@ -41,7 +41,8 @@ function placeholdersIn(string $line): array
 }
 
 /**
- * Every literal translation key used in the source code.
+ * Every literal translation key used in the source code. Keys built at runtime
+ * (e.g. enum labels: 'enums.'.$group.'.'.$value) are skipped here and covered by their own tests.
  *
  * @return list<string>
  */
@@ -54,7 +55,7 @@ function usedTranslationKeys(): array
     $keys = [];
 
     foreach ($finder as $file) {
-        preg_match_all("/(?:__|trans|trans_choice|@lang|#\[Title)\(\s*'((?:[^'\\\\]|\\\\.)+)'/", $file->getContents(), $matches);
+        preg_match_all("/(?:__|trans|trans_choice|@lang|#\[Title)\(\s*'((?:[^'\\\\]|\\\\.)+)'\s*[,)]/", $file->getContents(), $matches);
         array_push($keys, ...array_map(stripslashes(...), $matches[1]));
     }
 

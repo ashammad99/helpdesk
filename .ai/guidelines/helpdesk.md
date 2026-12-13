@@ -27,7 +27,7 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - Public registration is disabled. `DEMO_MODE=true` (`config('app.demo_mode')`) shows quick-login buttons for seeded users on the login page; it must be false in production.
 
 ## Domain rules
-- Enums live in `app/Enums`: `TicketStatus`, `TicketPriority`, `TicketSource`, `Role`. Each exposes `label()` (translated) and `color()` (Tailwind/Flux badge color).
+- Enums live in `app/Enums`: `TicketStatus`, `TicketPriority`, `TicketSource`, `Role`. Each implements `Contracts\HasBadge` — `label()` (translated via the `Concerns\HasTranslatedLabel` trait from `lang/*/enums.php`) and `color()` (a Flux badge colour name). Use `Enum::options()` for select inputs.
 - Allowed status transitions are defined ONLY in `TicketStatus::allowedTransitions()`; invalid transitions throw `InvalidStatusTransition`:
   - new → open, in_progress, pending_user, resolved
   - open → in_progress, pending_user, resolved
