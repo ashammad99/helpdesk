@@ -56,7 +56,7 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - Assigning a `new` ticket opens it. Assignees must be active staff (`ValidationException` on `assignee`).
 - Comments: `ticket_comments.is_internal` marks staff-only notes; show requesters only `$ticket->comments()->publicOnly()`.
 - Notifications (`App\Notifications`, extending `TicketNotification`) implement `ShouldQueueAfterCommit`, so nothing is sent for a rolled-back change. Requester: status change, new public staff reply. Agent: assigned by someone else. Who gets what is decided ONLY in `App\Services\TicketNotifier` (called by the actions): nobody is emailed about their own action, deactivated users never, internal notes never.
-- Emails render in the recipient's language (`User` implements `HasLocalePreference`); the published mail views in `resources/views/vendor/{mail,notifications}` use our translation keys (`notifications.mail.*`) and set `dir` from `Locale::current()`. Escape user-entered text in mail lines with `TicketNotification::plain()` (Markdown). Ticket links point to `tickets/{reference}`: the Step 10 ticket route must use that path.
+- Emails render in the recipient's language (`User` implements `HasLocalePreference`); the published mail views in `resources/views/vendor/{mail,notifications}` use our translation keys (`notifications.mail.*`) and set `dir` from `Locale::current()`. Escape user-entered text in mail lines with `TicketNotification::plain()` (Markdown). Link to tickets with `route('tickets.show', $ticket)` (URL `tickets/{reference}`).
 - Test notification rules with `Notification::fake()`; test after-commit delivery end to end WITHOUT the fake (it records before commit), using the `array` mailer.
 
 ## Attachments
@@ -66,6 +66,14 @@ Portfolio-quality IT helpdesk / ticketing system. Code quality, security, tests 
 - Served only by `AttachmentController` (`attachments.show`) after `AttachmentPolicy::view` (ticket visibility; internal-note attachments are staff-only; deleted tickets' files are not served). Images inline, everything else as a download, always with `nosniff` and a `sandbox` CSP.
 - Polymorphic types use the enforced morph map in `AppServiceProvider` (`user`, `ticket`, `ticket_comment`, `attachment`): add new morphable models there.
 - In tests use the real-content helpers in `tests/Pest.php` (`pngUpload()`, `pdfUpload()`, `officeUpload()`, `zipUpload()`, `uploadWithContent()`), not `UploadedFile::fake()`, whose MIME type comes from the file name.
+
+## UI
+
+- Pages are Livewire single-file components in `resources/views/pages/<area>/<name>.blade.php` (no ⚡ prefix), routed with `Route::livewire(..., 'pages::area.name')`. Ticket pages: `tickets.index` (the signed-in user's own tickets), `tickets.create`, `tickets.show` (`tickets/{ticket:reference}`).
+- Every page authorizes in `mount()` and every action authorizes again (or calls an action that does). Filter data in queries (e.g. `publicOnly()` for requesters), never just in the view.
+- Shared components: `<x-enum-badge :value="$enum" />`, `<x-tickets.status-tracker>`, `<x-tickets.attachment-list>`, `<x-tickets.attachment-input>`. Use `dir="auto"` on user-entered text (mixed Arabic/English) and `dir="ltr"` on references, emails and file sizes.
+- Rate-limit write actions with `App\Concerns\ThrottlesUserActions`. Larastan does not analyse single-file components, so keep their PHP thin and put logic in actions.
+- In Pest datasets, give closures that return the value (`fn () => Category::factory()->create()->id`) and type the parameter as the value; Pest resolves them.
 
 ## Architecture
 

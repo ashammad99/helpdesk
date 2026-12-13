@@ -23,18 +23,15 @@ pest()->extend(TestCase::class)
 | Upload helpers
 |--------------------------------------------------------------------------
 |
-| UploadedFile::fake() reports a MIME type derived from the file name, which
-| would hide content sniffing bugs. These build real temporary files so the
-| attachment rule sees what finfo detects from the bytes.
+| Files with real bytes (Laravel's testing File, which Livewire uploads also
+| need). Its getMimeType() is derived from the name, but AllowedAttachment and
+| StoreAttachments run finfo on the bytes, so these exercise real detection.
 |
 */
 
 function uploadWithContent(string $name, string $content): UploadedFile
 {
-    $path = tempnam(sys_get_temp_dir(), 'upload');
-    file_put_contents($path, $content);
-
-    return new UploadedFile($path, $name, null, null, true);
+    return UploadedFile::fake()->createWithContent($name, $content);
 }
 
 function pngUpload(string $name = 'screenshot.png'): UploadedFile
@@ -72,7 +69,7 @@ function officeUpload(string $name, string $mainPart, bool $realisticLayout = tr
 
     $zip->close();
 
-    return new UploadedFile($path, $name, null, null, true);
+    return uploadZipFile($name, $path);
 }
 
 function zipUpload(string $name): UploadedFile
@@ -83,5 +80,13 @@ function zipUpload(string $name): UploadedFile
     $zip->addFromString('payload.exe', 'MZ');
     $zip->close();
 
-    return new UploadedFile($path, $name, null, null, true);
+    return uploadZipFile($name, $path);
+}
+
+function uploadZipFile(string $name, string $path): UploadedFile
+{
+    $content = (string) file_get_contents($path);
+    unlink($path);
+
+    return uploadWithContent($name, $content);
 }

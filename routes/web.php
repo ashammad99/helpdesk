@@ -13,6 +13,10 @@ Route::put('locale', UpdateLocaleController::class)
 Route::middleware(['auth'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 
+    Route::livewire('tickets', 'pages::tickets.index')->name('tickets.index');
+    Route::livewire('tickets/create', 'pages::tickets.create')->name('tickets.create');
+    Route::livewire('tickets/{ticket:reference}', 'pages::tickets.show')->name('tickets.show');
+
     Route::get('attachments/{attachment}', AttachmentController::class)->name('attachments.show');
 });
 

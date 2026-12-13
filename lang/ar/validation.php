@@ -196,6 +196,10 @@ return [
         'recovery_code' => 'رمز الاسترداد',
         'locale' => 'اللغة',
         'attachments' => 'المرفقات',
+        'subject' => 'الموضوع',
+        'description' => 'الوصف',
+        'categoryId' => 'الفئة',
+        'body' => 'الرد',
         'attachments.*' => 'المرفق',
     ],
 

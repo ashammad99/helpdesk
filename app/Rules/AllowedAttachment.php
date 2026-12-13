@@ -3,13 +3,17 @@
 namespace App\Rules;
 
 use Closure;
+use finfo;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;
 use ZipArchive;
 
 /**
  * Accepts an upload only if its extension is allowed AND its real content type (detected from
- * the bytes with finfo, never the client-sent MIME) matches that extension. A PDF renamed to
+ * the bytes with finfo, never the client-sent MIME) matches that extension. finfo is called
+ * directly: UploadedFile::getMimeType() is not reliable for this (Livewire's temporary uploads
+ * fall back to the extension when the content looks like plain text, and report the
+ * client-sent type in tests). A PDF renamed to
  * .png, an HTML/SVG/PHP file or a .zip renamed to .docx is rejected.
  */
 class AllowedAttachment implements ValidationRule
@@ -72,7 +76,7 @@ class AllowedAttachment implements ValidationRule
 
     private function contentMatches(UploadedFile $file, string $extension): bool
     {
-        $detected = $file->getMimeType();
+        $detected = self::detectMimeType($file);
 
         if (in_array($detected, self::MIME_TYPES[$extension] ?? [], true)) {
             return true;
@@ -81,6 +85,22 @@ class AllowedAttachment implements ValidationRule
         return $detected === 'application/zip'
             && isset(self::OFFICE_MAIN_PARTS[$extension])
             && $this->isOfficePackage($file->getRealPath(), self::OFFICE_MAIN_PARTS[$extension]);
+    }
+
+    /**
+     * The content type finfo detects from the file's bytes, or null if it cannot be read.
+     */
+    public static function detectMimeType(UploadedFile $file): ?string
+    {
+        $path = $file->getRealPath();
+
+        if ($path === false || ! is_file($path)) {
+            return null;
+        }
+
+        $type = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+
+        return $type === false ? null : $type;
     }
 
     private function isOfficePackage(string|false $path, string $mainPart): bool

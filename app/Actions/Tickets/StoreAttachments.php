@@ -62,7 +62,7 @@ class StoreAttachments
                     'disk' => self::DISK,
                     'path' => $path,
                     'original_name' => $this->cleanName($file->getClientOriginalName()),
-                    'mime_type' => (string) $file->getMimeType(),
+                    'mime_type' => (string) AllowedAttachment::detectMimeType($file),
                     'size' => (int) $file->getSize(),
                 ])->save();
 

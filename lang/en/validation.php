@@ -207,6 +207,10 @@ return [
         'recovery_code' => 'recovery code',
         'locale' => 'language',
         'attachments' => 'attachments',
+        'subject' => 'subject',
+        'description' => 'description',
+        'categoryId' => 'category',
+        'body' => 'reply',
         'attachments.*' => 'attachment',
     ],
 

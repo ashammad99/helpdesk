@@ -40,12 +40,9 @@ abstract class TicketNotification extends Notification implements ShouldQueueAft
             ->action(__('notifications.mail.view_ticket'), $this->ticketUrl());
     }
 
-    /**
-     * The ticket page (Step 10 registers it as tickets/{ticket:reference}).
-     */
     protected function ticketUrl(): string
     {
-        return url('tickets/'.$this->ticket->reference);
+        return route('tickets.show', $this->ticket);
     }
 
     /**

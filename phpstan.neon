@@ -13,8 +13,10 @@ parameters:
     level: 7
 
     ignoreErrors:
-        # Used only by the Livewire single-file component resources/views/pages/settings/profile.blade.php,
-        # which PHPStan does not scan.
+        # Traits used only by Livewire single-file components in resources/views/pages
+        # (settings/profile, tickets/create, tickets/show), which PHPStan does not scan.
         -
             identifier: trait.unused
-            path: app/Concerns/ProfileValidationRules.php
+            paths:
+                - app/Concerns/ProfileValidationRules.php
+                - app/Concerns/ThrottlesUserActions.php

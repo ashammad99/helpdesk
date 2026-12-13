@@ -37,11 +37,11 @@ test('disallowed or disguised files are rejected', function (UploadedFile $file)
 ]);
 
 test('test office files exercise both detection paths', function () {
-    expect(officeUpload('a.docx', 'word/document.xml')->getMimeType())
+    expect(AllowedAttachment::detectMimeType(officeUpload('a.docx', 'word/document.xml')))
         ->toBe('application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        ->and(officeUpload('a.xlsx', 'xl/workbook.xml')->getMimeType())
+        ->and(AllowedAttachment::detectMimeType(officeUpload('a.xlsx', 'xl/workbook.xml')))
         ->toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-        ->and(officeUpload('a.docx', 'word/document.xml', realisticLayout: false)->getMimeType())
+        ->and(AllowedAttachment::detectMimeType(officeUpload('a.docx', 'word/document.xml', realisticLayout: false)))
         ->toBe('application/zip');
 });
 
