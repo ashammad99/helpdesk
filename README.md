@@ -238,7 +238,7 @@ spatie/laravel-permission · spatie/laravel-activitylog · MySQL 8 · Pest 4 · 
 ### Requirements
 
 - PHP 8.3+ with the `fileinfo`, `zip`, `pdo_mysql` and `mbstring` extensions
-  (`fileinfo` and `zip` are used to verify attachment contents)
+  (`fileinfo` and `zip` verify attachment contents; Composer refuses to install without them)
 - Composer, Node.js 20+ and npm
 - MySQL 8 (or MariaDB / PostgreSQL)
 - In `php.ini`, allow the attachment limits (5 files × 10 MB):

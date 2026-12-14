@@ -1,15 +1,22 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "ashammad99/helpdesk",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
+    "description": "Bilingual (Arabic / English) IT helpdesk and ticketing system built with Laravel and Livewire.",
     "keywords": [
         "laravel",
-        "framework"
+        "livewire",
+        "helpdesk",
+        "ticketing",
+        "sla",
+        "arabic",
+        "rtl"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "ext-fileinfo": "*",
+        "ext-zip": "*",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
