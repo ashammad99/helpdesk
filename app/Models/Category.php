@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A ticket category (e.g. "Network", "Printers"). Names are stored in both languages
@@ -29,6 +30,16 @@ class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory, HasLocalizedName;
+
+    /**
+     * Tickets filed under this category, including soft-deleted ones.
+     *
+     * @return HasMany<Ticket, $this>
+     */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class)->withTrashed();
+    }
 
     /**
      * @return array<string, string>

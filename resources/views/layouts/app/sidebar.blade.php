@@ -32,6 +32,23 @@
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endcan
+
+                @can('viewAny', \App\Models\User::class)
+                    <flux:sidebar.group :heading="__('admin.nav.group')" class="grid">
+                        <flux:sidebar.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate>
+                            {{ __('admin.nav.users') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="tag" :href="route('admin.categories')" :current="request()->routeIs('admin.categories')" wire:navigate>
+                            {{ __('admin.nav.categories') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="building-office" :href="route('admin.departments')" :current="request()->routeIs('admin.departments')" wire:navigate>
+                            {{ __('admin.nav.departments') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clock" :href="route('admin.sla-policies')" :current="request()->routeIs('admin.sla-policies')" wire:navigate>
+                            {{ __('admin.nav.sla_policies') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endcan
             </flux:sidebar.nav>
 
             <flux:spacer />

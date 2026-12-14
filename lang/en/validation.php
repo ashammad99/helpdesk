@@ -211,6 +211,13 @@ return [
         'description' => 'description',
         'categoryId' => 'category',
         'body' => 'reply',
+        'name_ar' => 'Arabic name',
+        'name_en' => 'English name',
+        'default_priority' => 'default priority',
+        'response_minutes' => 'first response time',
+        'resolution_minutes' => 'resolution time',
+        'role' => 'role',
+        'department_id' => 'department',
         'attachments.*' => 'attachment',
     ],
 

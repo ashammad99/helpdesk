@@ -7,7 +7,10 @@ use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +32,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configurePasswordLinkEmail();
+    }
+
+    /**
+     * The password link serves both new accounts and "forgot password": translated, in the
+     * recipient's language (User::preferredLocale()), with our own wording.
+     */
+    protected function configurePasswordLinkEmail(): void
+    {
+        ResetPassword::toMailUsing(function (CanResetPassword $notifiable, string $token): MailMessage {
+            $email = $notifiable->getEmailForPasswordReset();
+
+            return (new MailMessage)
+                ->subject(__('notifications.password_link.subject'))
+                ->greeting(__('notifications.mail.greeting'))
+                ->line(__('notifications.password_link.line', ['email' => $email]))
+                ->action(__('notifications.password_link.action'), route('password.reset', ['token' => $token, 'email' => $email]))
+                ->line(__('notifications.password_link.expires', ['count' => config('auth.passwords.users.expire')]))
+                ->line(__('notifications.password_link.ignore'));
+        });
     }
 
     /**

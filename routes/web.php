@@ -19,6 +19,13 @@ Route::middleware(['auth'])->group(function () {
     Route::livewire('tickets/{ticket:reference}', 'pages::tickets.show')->name('tickets.show');
 
     Route::get('attachments/{attachment}', AttachmentController::class)->name('attachments.show');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::livewire('users', 'pages::admin.users')->name('users');
+        Route::livewire('categories', 'pages::admin.categories')->name('categories');
+        Route::livewire('departments', 'pages::admin.departments')->name('departments');
+        Route::livewire('sla-policies', 'pages::admin.sla-policies')->name('sla-policies');
+    });
 });
 
 require __DIR__.'/settings.php';

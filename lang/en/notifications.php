@@ -12,6 +12,14 @@ return [
         'view_ticket' => 'View ticket',
     ],
 
+    'password_link' => [
+        'subject' => 'Choose your helpdesk password',
+        'line' => 'Use the button below to choose a password for your account (:email).',
+        'action' => 'Choose password',
+        'expires' => 'This link expires in :count minutes.',
+        'ignore' => 'If you did not expect this email, you can ignore it.',
+    ],
+
     'status_changed' => [
         'subject' => '[:reference] Your ticket is now: :status',
         'line' => 'The status of your ticket ":subject" changed from ":from" to ":to".',

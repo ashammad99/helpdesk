@@ -17,6 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Models\Role as RoleModel;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -77,6 +78,15 @@ class User extends Authenticatable implements HasLocalePreference
     /**
      * The user's most privileged role, or null if none has been assigned.
      */
+    /**
+     * Gives the user exactly this one role. The role row is created if it is missing (the enum is
+     * the source of truth), so a database that was migrated but not seeded still works.
+     */
+    public function assignPrimaryRole(Role $role): void
+    {
+        $this->syncRoles([RoleModel::findOrCreate($role->value, 'web')]);
+    }
+
     public function primaryRole(): ?Role
     {
         foreach ([Role::Admin, Role::Agent, Role::Requester] as $role) {

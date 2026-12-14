@@ -200,6 +200,13 @@ return [
         'description' => 'الوصف',
         'categoryId' => 'الفئة',
         'body' => 'الرد',
+        'name_ar' => 'الاسم بالعربية',
+        'name_en' => 'الاسم بالإنجليزية',
+        'default_priority' => 'الأولوية الافتراضية',
+        'response_minutes' => 'وقت أول رد',
+        'resolution_minutes' => 'وقت الحل',
+        'role' => 'الدور',
+        'department_id' => 'الإدارة',
         'attachments.*' => 'المرفق',
     ],
 
