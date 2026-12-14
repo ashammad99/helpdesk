@@ -339,7 +339,7 @@ class DemoSeeder extends Seeder
      */
     private function planNightlyAutoClose(CarbonImmutable $start, CarbonImmutable $end): void
     {
-        for ($night = $start->setTime(3, 0); $night->lessThan($end); $night = $night->addDay()) {
+        for ($night = $start->setTime(2, 0); $night->lessThan($end); $night = $night->addDay()) {
             $this->events[] = [
                 'at' => $night,
                 'seq' => count($this->events),
