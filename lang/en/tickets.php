@@ -81,7 +81,7 @@ return [
         'status_active' => 'Active',
         'status_all' => 'All statuses',
         'priority_all' => 'All priorities',
-        'assignee_all' => 'Anyone',
+        'assignee_all' => 'All assignees',
         'assignee_me' => 'Assigned to me',
         'assignee_unassigned' => 'Unassigned',
         'category_all' => 'All categories',

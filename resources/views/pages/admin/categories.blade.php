@@ -121,8 +121,8 @@ new #[Title('admin.nav.categories')] class extends Component {
         <flux:table.rows>
             @foreach ($this->categories as $category)
                 <flux:table.row :key="$category->id">
-                    <flux:table.cell dir="rtl">{{ $category->name_ar }}</flux:table.cell>
-                    <flux:table.cell dir="ltr">{{ $category->name_en }}</flux:table.cell>
+                    <flux:table.cell><span dir="rtl">{{ $category->name_ar }}</span></flux:table.cell>
+                    <flux:table.cell><span dir="ltr">{{ $category->name_en }}</span></flux:table.cell>
                     <flux:table.cell><x-enum-badge :value="$category->default_priority" /></flux:table.cell>
                     <flux:table.cell>{{ $category->tickets_count }}</flux:table.cell>
                     <flux:table.cell>

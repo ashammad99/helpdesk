@@ -81,7 +81,7 @@ return [
         'status_active' => 'النشطة',
         'status_all' => 'جميع الحالات',
         'priority_all' => 'جميع الأولويات',
-        'assignee_all' => 'الجميع',
+        'assignee_all' => 'جميع المسؤولين',
         'assignee_me' => 'المسندة إليّ',
         'assignee_unassigned' => 'غير المسندة',
         'category_all' => 'جميع الفئات',

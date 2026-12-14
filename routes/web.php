@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\UpdateLocaleController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,10 @@ Route::redirect('/', '/dashboard')->name('home');
 Route::put('locale', UpdateLocaleController::class)
     ->middleware('throttle:30,1')
     ->name('locale.update');
+
+Route::post('demo-login/{role}', DemoLoginController::class)
+    ->middleware(['guest', 'throttle:20,1'])
+    ->name('demo.login');
 
 Route::middleware(['auth'])->group(function () {
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');

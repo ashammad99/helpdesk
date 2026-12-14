@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Reference data always; demo people and tickets only when DEMO_MODE is on.
      */
     public function run(): void
     {
@@ -17,5 +17,9 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             SlaPolicySeeder::class,
         ]);
+
+        if (config('app.demo_mode')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

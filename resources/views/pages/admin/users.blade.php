@@ -213,13 +213,13 @@ new #[Title('admin.nav.users')] class extends Component {
             @forelse ($this->users as $user)
                 <flux:table.row :key="$user->id" data-test="user-row">
                     <flux:table.cell>
-                        <div class="font-medium" dir="auto">
-                            {{ $user->name }}
+                        <div class="font-medium">
+                            <span dir="auto">{{ $user->name }}</span>
                             @if ($user->is(auth()->user()))
                                 <flux:badge size="sm" color="zinc" class="ms-1">{{ __('admin.users.you') }}</flux:badge>
                             @endif
                         </div>
-                        <div class="text-xs text-zinc-500" dir="ltr">{{ $user->email }}</div>
+                        <div class="text-xs text-zinc-500"><span dir="ltr">{{ $user->email }}</span></div>
                     </flux:table.cell>
                     <flux:table.cell>
                         @if ($user->primaryRole())

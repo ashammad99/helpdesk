@@ -107,8 +107,8 @@ new #[Title('admin.nav.departments')] class extends Component {
         <flux:table.rows>
             @foreach ($this->departments as $department)
                 <flux:table.row :key="$department->id">
-                    <flux:table.cell dir="rtl">{{ $department->name_ar }}</flux:table.cell>
-                    <flux:table.cell dir="ltr">{{ $department->name_en }}</flux:table.cell>
+                    <flux:table.cell><span dir="rtl">{{ $department->name_ar }}</span></flux:table.cell>
+                    <flux:table.cell><span dir="ltr">{{ $department->name_en }}</span></flux:table.cell>
                     <flux:table.cell>{{ $department->users_count }}</flux:table.cell>
                     <flux:table.cell class="text-end">
                         <flux:button size="xs" variant="ghost" icon="pencil-square" wire:click="edit({{ $department->id }})" :aria-label="__('admin.common.edit')" />

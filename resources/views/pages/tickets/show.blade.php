@@ -203,7 +203,7 @@ new #[Title('tickets.show.ticket')] class extends Component {
             <x-enum-badge :value="$ticket->status" />
         </div>
 
-        <flux:heading size="xl" level="1" dir="auto">{{ $ticket->subject }}</flux:heading>
+        <flux:heading size="xl" level="1"><span dir="auto">{{ $ticket->subject }}</span></flux:heading>
     </div>
 
     @if (session('status'))

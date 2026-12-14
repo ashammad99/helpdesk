@@ -88,11 +88,24 @@ return [
     |--------------------------------------------------------------------------
     |
     | When enabled, the login page offers one-click sign-in as the seeded
-    | requester, agent and admin. Must never be enabled in production.
+    | requester, agent and admin, and `db:seed` adds demo people and tickets.
+    | Must never be enabled on a site holding real data.
+    |
+    | demo_accounts: the only accounts quick sign-in can open (role => email).
+    | demo_password: password for the seeded demo people; leave empty to give
+    | them random passwords (quick sign-in does not need one).
     |
     */
 
     'demo_mode' => (bool) env('DEMO_MODE', false),
+
+    'demo_accounts' => [
+        'requester' => 'requester@helpdesk.test',
+        'agent' => 'agent@helpdesk.test',
+        'admin' => 'admin@helpdesk.test',
+    ],
+
+    'demo_password' => env('DEMO_PASSWORD'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

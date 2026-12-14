@@ -218,7 +218,7 @@ new #[Title('tickets.nav.queue')] class extends Component {
                         <flux:table.cell>
                             <flux:link :href="route('tickets.show', $ticket)" wire:navigate class="font-mono text-sm" dir="ltr">{{ $ticket->reference }}</flux:link>
                         </flux:table.cell>
-                        <flux:table.cell class="max-w-72 truncate" dir="auto">{{ $ticket->subject }}</flux:table.cell>
+                        <flux:table.cell class="max-w-72 truncate"><span dir="auto">{{ $ticket->subject }}</span></flux:table.cell>
                         <flux:table.cell><x-enum-badge :value="$ticket->status" /></flux:table.cell>
                         <flux:table.cell><x-enum-badge :value="$ticket->priority" /></flux:table.cell>
                         <flux:table.cell class="max-lg:hidden">{{ $ticket->requester->name }}</flux:table.cell>

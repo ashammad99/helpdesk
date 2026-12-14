@@ -51,5 +51,27 @@
             </div>
         </form>
 
+        @if (config('app.demo_mode'))
+            <div class="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700/60 dark:bg-amber-950/30" data-test="demo-login">
+                <div>
+                    <flux:heading size="sm">{{ __('auth.demo.heading') }}</flux:heading>
+                    <flux:text class="text-xs">{{ __('auth.demo.description') }}</flux:text>
+                </div>
+                <div class="grid gap-2">
+                    @foreach ([
+                        'requester' => ['user', __('auth.demo.as_requester')],
+                        'agent' => ['wrench-screwdriver', __('auth.demo.as_agent')],
+                        'admin' => ['shield-check', __('auth.demo.as_admin')],
+                    ] as $role => [$icon, $label])
+                        <form method="POST" action="{{ route('demo.login', $role) }}">
+                            @csrf
+                            <flux:button type="submit" size="sm" :icon="$icon" class="w-full" data-test="demo-login-{{ $role }}">
+                                {{ $label }}
+                            </flux:button>
+                        </form>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </div>
 </x-layouts::auth>

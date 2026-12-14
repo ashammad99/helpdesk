@@ -18,4 +18,12 @@ return [
     'inactive' => 'This account has been deactivated. Please contact the IT helpdesk.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
+    'demo' => [
+        'heading' => 'Demo mode',
+        'description' => 'Sign in instantly as one of the demo accounts.',
+        'as_requester' => 'Employee (requester)',
+        'as_agent' => 'Support agent',
+        'as_admin' => 'Administrator',
+    ],
+
 ];

@@ -115,7 +115,7 @@ new #[Title('tickets.nav.my_tickets')] class extends Component {
                         <flux:table.cell>
                             <flux:link :href="route('tickets.show', $ticket)" wire:navigate class="font-mono text-sm" dir="ltr">{{ $ticket->reference }}</flux:link>
                         </flux:table.cell>
-                        <flux:table.cell class="max-w-80 truncate" dir="auto">{{ $ticket->subject }}</flux:table.cell>
+                        <flux:table.cell class="max-w-80 truncate"><span dir="auto">{{ $ticket->subject }}</span></flux:table.cell>
                         <flux:table.cell><x-enum-badge :value="$ticket->status" /></flux:table.cell>
                         <flux:table.cell class="max-md:hidden">{{ $ticket->category?->name() ?? __('tickets.fields.no_category') }}</flux:table.cell>
                         <flux:table.cell class="max-md:hidden" title="{{ $ticket->updated_at?->isoFormat('LLL') }}">{{ $ticket->updated_at?->diffForHumans() }}</flux:table.cell>
