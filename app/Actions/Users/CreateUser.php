@@ -25,6 +25,15 @@ class CreateUser
     {
         Gate::forUser($admin)->authorize('create', User::class);
 
+        return $this->create($name, $email, $role, $locale, $departmentId);
+    }
+
+    /**
+     * Creates the account without an authorization check: only for already-authorized callers and
+     * the `users:create-admin` console command, which creates the first admin when none exists.
+     */
+    public function create(string $name, string $email, Role $role, Locale $locale, ?int $departmentId = null): User
+    {
         $user = DB::transaction(function () use ($name, $email, $role, $locale, $departmentId): User {
             $user = new User([
                 'name' => trim($name),
@@ -42,7 +51,7 @@ class CreateUser
             return $user;
         });
 
-        $this->sendPasswordLink->handle($admin, $user);
+        $this->sendPasswordLink->send($user);
 
         return $user;
     }

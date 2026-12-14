@@ -84,4 +84,11 @@ return [
         'not_set' => 'Not set',
     ],
 
+    'create_admin' => [
+        'name' => 'Full name',
+        'email' => 'Email address',
+        'created' => 'Administrator created. A link to choose a password was emailed to :email.',
+        'mail_log' => 'MAIL_MAILER is "log": the email was written to storage/logs/laravel.log instead of being sent.',
+    ],
+
 ];

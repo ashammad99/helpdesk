@@ -20,6 +20,15 @@ class SendPasswordLink
     {
         Gate::forUser($admin)->authorize('update', $user);
 
+        $this->send($user);
+    }
+
+    /**
+     * Sends the link without an authorization check: only for already-authorized callers and the
+     * `users:create-admin` console command, which runs before any admin exists.
+     */
+    public function send(User $user): void
+    {
         Password::broker()->sendResetLink(['email' => $user->email]);
     }
 }
