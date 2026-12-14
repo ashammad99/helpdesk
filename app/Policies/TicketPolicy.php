@@ -27,6 +27,14 @@ class TicketPolicy
         return $user->primaryRole() !== null;
     }
 
+    /**
+     * The staff queue of every ticket (requesters use their own list).
+     */
+    public function viewQueue(User $user): bool
+    {
+        return $user->isStaff();
+    }
+
     public function view(User $user, Ticket $ticket): bool
     {
         return $user->isStaff() || $this->isRequesterOf($user, $ticket);

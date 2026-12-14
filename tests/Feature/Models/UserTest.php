@@ -46,3 +46,11 @@ test('deleting a department keeps its users and clears their department', functi
     $this->assertModelExists($user);
     expect($user->refresh()->department_id)->toBeNull();
 });
+
+test('the staff scope returns agents and admins, even before every role exists', function () {
+    $agent = User::factory()->agent()->create();
+    User::factory()->requester()->create();
+    User::factory()->create();
+
+    expect(User::query()->staff()->pluck('id')->all())->toBe([$agent->id]);
+});

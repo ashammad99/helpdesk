@@ -118,6 +118,13 @@ test('a user without a role cannot list or create tickets', function () {
         ->and($user->can('create', Ticket::class))->toBeFalse();
 });
 
+test('only staff can open the queue', function () {
+    expect(User::factory()->requester()->create()->can('viewQueue', Ticket::class))->toBeFalse()
+        ->and(User::factory()->agent()->create()->can('viewQueue', Ticket::class))->toBeTrue()
+        ->and(User::factory()->admin()->create()->can('viewQueue', Ticket::class))->toBeTrue()
+        ->and(User::factory()->admin()->inactive()->create()->can('viewQueue', Ticket::class))->toBeFalse();
+});
+
 test('any role can create tickets', function (string $state) {
     expect(User::factory()->{$state}()->create()->can('create', Ticket::class))->toBeTrue();
 })->with(['requester', 'agent', 'admin']);

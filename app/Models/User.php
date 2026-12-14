@@ -118,6 +118,18 @@ class User extends Authenticatable implements HasLocalePreference
     }
 
     /**
+     * Agents and admins: the people tickets can be assigned to. Unlike spatie's role() scope,
+     * this does not throw when a role has not been created yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function staff(Builder $query): void
+    {
+        $query->whereHas('roles', fn (Builder $roles) => $roles->whereIn('name', [Role::Agent->value, Role::Admin->value]));
+    }
+
+    /**
      * Get the user's initials
      */
     public function initials(): string

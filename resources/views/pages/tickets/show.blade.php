@@ -1,12 +1,20 @@
 <?php
 
 use App\Actions\Tickets\AddTicketComment;
+use App\Actions\Tickets\AssignTicket;
+use App\Actions\Tickets\ChangeTicketPriority;
+use App\Actions\Tickets\ChangeTicketStatus;
 use App\Actions\Tickets\ReopenTicket;
 use App\Concerns\ThrottlesUserActions;
+use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Exceptions\InvalidStatusTransition;
 use App\Models\Ticket;
 use App\Models\TicketComment;
+use App\Models\User;
 use App\Rules\AllowedAttachment;
+use App\Services\TicketTimeline;
+use Illuminate\Validation\Rule;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,9 +36,108 @@ new #[Title('tickets.show.ticket')] class extends Component {
 
     public int $uploadKey = 0;
 
+    /** Staff: post the reply as an internal note. */
+    public bool $internal = false;
+
+    /** Staff panel: target status, priority and assignee id ("" = unassigned). */
+    public string $status = '';
+
+    public string $priority = '';
+
+    public string $assignee = '';
+
     public function mount(Ticket $ticket): void
     {
         $this->authorize('view', $ticket);
+        $this->syncStaffForm();
+    }
+
+    /**
+     * Staff-only audit timeline (status, priority and assignment changes).
+     *
+     * @return list<array{event: \App\Enums\TicketEvent, at: \Carbon\CarbonInterface|null, actor: string, description: string}>
+     */
+    #[Computed]
+    public function timeline(): array
+    {
+        return auth()->user()->can('viewInternalNotes', $this->ticket)
+            ? app(TicketTimeline::class)->for($this->ticket)
+            : [];
+    }
+
+    /**
+     * Active agents and admins a ticket can be assigned to.
+     *
+     * @return Collection<int, User>
+     */
+    #[Computed]
+    public function assignableStaff(): Collection
+    {
+        return User::query()->active()->staff()->orderBy('name')->get(['id', 'name']);
+    }
+
+    public function updateStatus(ChangeTicketStatus $changeStatus): void
+    {
+        $this->authorize('changeStatus', $this->ticket);
+
+        $this->validate(['status' => ['required', Rule::in(array_map(
+            fn (TicketStatus $status) => $status->value,
+            $this->ticket->status->allowedTransitions(),
+        ))]]);
+
+        try {
+            $changeStatus->handle(auth()->user(), $this->ticket, TicketStatus::from($this->status));
+        } catch (InvalidStatusTransition $exception) {
+            $this->addError('status', $exception->getMessage());
+
+            return;
+        }
+
+        $this->afterStaffChange();
+    }
+
+    public function updatePriority(ChangeTicketPriority $changePriority): void
+    {
+        $this->authorize('changePriority', $this->ticket);
+
+        $this->validate(['priority' => ['required', Rule::enum(TicketPriority::class)]]);
+
+        $changePriority->handle(auth()->user(), $this->ticket, TicketPriority::from($this->priority));
+
+        $this->afterStaffChange();
+    }
+
+    public function updateAssignee(AssignTicket $assignTicket): void
+    {
+        $this->authorize('assign', $this->ticket);
+
+        $this->validate(['assignee' => ['nullable', 'integer', Rule::exists('users', 'id')]]);
+
+        $assignTicket->handle(auth()->user(), $this->ticket, $this->assignee === '' ? null : User::find((int) $this->assignee));
+
+        $this->afterStaffChange();
+    }
+
+    public function assignToMe(AssignTicket $assignTicket): void
+    {
+        $assignTicket->handle(auth()->user(), $this->ticket, auth()->user());
+
+        $this->afterStaffChange();
+    }
+
+    private function afterStaffChange(): void
+    {
+        $this->syncStaffForm();
+        unset($this->timeline);
+
+        Flux::toast(variant: 'success', text: __('tickets.staff.updated'));
+    }
+
+    private function syncStaffForm(): void
+    {
+        $this->status = '';
+        $this->priority = $this->ticket->priority->value;
+        $this->assignee = (string) $this->ticket->assignee_id;
     }
 
     /**
@@ -57,7 +164,7 @@ new #[Title('tickets.show.ticket')] class extends Component {
 
     public function reply(AddTicketComment $addComment): void
     {
-        $this->authorize('comment', $this->ticket);
+        $this->authorize($this->internal ? 'addInternalNote' : 'comment', $this->ticket);
 
         $this->validate([
             'body' => ['required', 'string', 'max:5000'],
@@ -66,13 +173,13 @@ new #[Title('tickets.show.ticket')] class extends Component {
 
         $this->throttle('tickets.reply', 20, 'body');
 
-        $addComment->handle(auth()->user(), $this->ticket, $this->body, attachments: $this->attachments);
+        $addComment->handle(auth()->user(), $this->ticket, $this->body, $this->internal, $this->attachments);
 
-        $this->reset('body', 'attachments');
+        Flux::toast(variant: 'success', text: $this->internal ? __('tickets.staff.note_added') : __('tickets.show.reply_sent'));
+
+        $this->reset('body', 'attachments', 'internal');
         $this->uploadKey++;
-        unset($this->comments);
-
-        Flux::toast(variant: 'success', text: __('tickets.show.reply_sent'));
+        unset($this->comments, $this->timeline);
     }
 
     public function reopen(ReopenTicket $reopenTicket): void
@@ -85,9 +192,10 @@ new #[Title('tickets.show.ticket')] class extends Component {
 
 <section class="w-full space-y-6">
     <div class="space-y-2">
-        <flux:link :href="route('tickets.index')" wire:navigate variant="subtle" class="inline-flex items-center gap-1 text-sm">
+        @php($isStaff = auth()->user()->can('viewQueue', \App\Models\Ticket::class))
+        <flux:link :href="$isStaff ? route('tickets.queue') : route('tickets.index')" wire:navigate variant="subtle" class="inline-flex items-center gap-1 text-sm">
             <flux:icon.arrow-left variant="micro" class="rtl:rotate-180" />
-            {{ __('tickets.show.back') }}
+            {{ $isStaff ? __('tickets.staff.back') : __('tickets.show.back') }}
         </flux:link>
 
         <div class="flex flex-wrap items-center gap-3">
@@ -117,6 +225,10 @@ new #[Title('tickets.show.ticket')] class extends Component {
                 </x-slot>
             @endcan
         </flux:callout>
+    @endif
+
+    @if ($isStaff && $ticket->status !== TicketStatus::Closed && $ticket->assignee && ! auth()->user()->can('changeStatus', $ticket))
+        <flux:callout variant="secondary" icon="lock-closed" :heading="__('tickets.staff.read_only', ['name' => $ticket->assignee->name])" data-test="read-only-notice" />
     @endif
 
     <flux:card class="space-y-3">
@@ -168,21 +280,29 @@ new #[Title('tickets.show.ticket')] class extends Component {
                     <flux:text>{{ __('tickets.show.no_comments') }}</flux:text>
                 @endforelse
 
-                @can('comment', $ticket)
+                @if (auth()->user()->can('comment', $ticket) || auth()->user()->can('addInternalNote', $ticket))
                     <form wire:submit="reply" class="space-y-4" data-test="reply-form">
                         <flux:textarea wire:model="body" :label="__('tickets.show.reply')" :placeholder="__('tickets.show.reply_placeholder')" rows="4" maxlength="5000" required dir="auto" />
 
                         <x-tickets.attachment-input :files="$attachments" :upload-key="$uploadKey" />
 
+                        @can('addInternalNote', $ticket)
+                            <flux:switch wire:model.live="internal" :label="__('tickets.staff.internal')" data-test="internal-switch" />
+                        @endcan
+
                         <div class="flex justify-end">
                             <flux:button type="submit" variant="primary" icon="paper-airplane">{{ __('tickets.show.send') }}</flux:button>
                         </div>
                     </form>
-                @endcan
+                @endif
             </div>
         </div>
 
-        <aside>
+        <aside class="space-y-6">
+            @if ($isStaff)
+                <x-tickets.staff-panel :ticket="$ticket" :staff="$this->assignableStaff" />
+            @endif
+
             <flux:card>
                 <dl class="space-y-4 text-sm">
                     <div class="flex items-center justify-between gap-3">
@@ -209,12 +329,40 @@ new #[Title('tickets.show.ticket')] class extends Component {
                         <dt class="text-zinc-500">{{ __('tickets.fields.created') }}</dt>
                         <dd class="text-end">{{ $ticket->created_at?->isoFormat('LLL') }}</dd>
                     </div>
+                    @if ($isStaff)
+                        <div class="flex items-center justify-between gap-3">
+                            <dt class="text-zinc-500">{{ __('tickets.staff.sla_due') }}</dt>
+                            <dd class="text-end"><x-tickets.sla :ticket="$ticket" /></dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <dt class="text-zinc-500">{{ __('tickets.staff.first_response') }}</dt>
+                            <dd class="text-end">{{ $ticket->first_response_at?->isoFormat('LLL') ?? __('tickets.staff.awaiting_response') }}</dd>
+                        </div>
+                    @endif
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-zinc-500">{{ __('tickets.fields.updated') }}</dt>
                         <dd class="text-end">{{ $ticket->updated_at?->diffForHumans() }}</dd>
                     </div>
                 </dl>
             </flux:card>
+
+            @if ($this->timeline !== [])
+                <flux:card class="space-y-4" data-test="timeline">
+                    <flux:heading size="sm">{{ __('tickets.staff.timeline') }}</flux:heading>
+                    <ol class="space-y-4 border-s border-zinc-200 ps-4 dark:border-zinc-700">
+                        @foreach ($this->timeline as $index => $entry)
+                            <li class="relative text-sm" wire:key="timeline-{{ $index }}">
+                                <span class="absolute -start-[1.3rem] top-1.5 size-2 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
+                                <p class="text-zinc-800 dark:text-zinc-100">{{ $entry['description'] }}</p>
+                                <p class="text-xs text-zinc-500">
+                                    {{ $entry['actor'] }} ·
+                                    <time datetime="{{ $entry['at']?->toIso8601String() }}" title="{{ $entry['at']?->isoFormat('LLL') }}">{{ $entry['at']?->diffForHumans() }}</time>
+                                </p>
+                            </li>
+                        @endforeach
+                    </ol>
+                </flux:card>
+            @endif
         </aside>
     </div>
 </section>

@@ -19,6 +19,11 @@
 
                 @can('viewAny', \App\Models\Ticket::class)
                     <flux:sidebar.group :heading="__('tickets.nav.group')" class="grid">
+                        @can('viewQueue', \App\Models\Ticket::class)
+                            <flux:sidebar.item icon="queue-list" :href="route('tickets.queue')" :current="request()->routeIs('tickets.queue')" wire:navigate>
+                                {{ __('tickets.nav.queue') }}
+                            </flux:sidebar.item>
+                        @endcan
                         <flux:sidebar.item icon="ticket" :href="route('tickets.index')" :current="request()->routeIs('tickets.index', 'tickets.show')" wire:navigate>
                             {{ __('tickets.nav.my_tickets') }}
                         </flux:sidebar.item>

@@ -6,6 +6,7 @@ return [
         'group' => 'Support',
         'my_tickets' => 'My tickets',
         'new_ticket' => 'New ticket',
+        'queue' => 'Ticket queue',
     ],
 
     'fields' => [
@@ -22,6 +23,7 @@ return [
         'attachments' => 'Attachments',
         'no_category' => 'Uncategorized',
         'unassigned' => 'Not assigned yet',
+        'sla' => 'SLA',
     ],
 
     'index' => [
@@ -70,6 +72,66 @@ return [
             'resolved' => 'This ticket was resolved. If the problem persists, reply or reopen it within :days days.',
             'closed' => 'This ticket is closed. Please raise a new ticket if you need more help.',
         ],
+    ],
+
+    'queue' => [
+        'heading' => 'Ticket queue',
+        'subheading' => 'Every ticket raised with the helpdesk. You can work unassigned tickets and your own.',
+        'search' => 'Search reference, subject or requester',
+        'status_active' => 'Active',
+        'status_all' => 'All statuses',
+        'priority_all' => 'All priorities',
+        'assignee_all' => 'Anyone',
+        'assignee_me' => 'Assigned to me',
+        'assignee_unassigned' => 'Unassigned',
+        'category_all' => 'All categories',
+        'overdue_only' => 'Overdue only',
+        'sort' => [
+            'due' => 'SLA due first',
+            'newest' => 'Newest first',
+            'updated' => 'Recently updated',
+        ],
+        'chips' => [
+            'mine' => 'Mine',
+            'unassigned' => 'Unassigned',
+            'overdue' => 'Overdue',
+        ],
+        'take' => 'Take',
+        'taken' => 'Ticket :reference is now assigned to you.',
+        'empty' => 'No tickets match these filters.',
+        'reset' => 'Clear filters',
+    ],
+
+    'sla' => [
+        'overdue' => 'Overdue',
+        'none' => 'No SLA',
+    ],
+
+    'staff' => [
+        'heading' => 'Manage ticket',
+        'back' => 'Back to the queue',
+        'status_placeholder' => 'Move to…',
+        'apply' => 'Apply',
+        'assign_to_me' => 'Assign to me',
+        'updated' => 'Ticket updated.',
+        'read_only' => 'Assigned to :name. Only an admin can take over this ticket.',
+        'internal' => 'Internal note (visible to staff only)',
+        'note_added' => 'Internal note added.',
+        'sla_due' => 'Resolution due',
+        'first_response' => 'First response',
+        'awaiting_response' => 'Awaiting first response',
+        'timeline' => 'Timeline',
+    ],
+
+    'timeline' => [
+        'created' => 'Ticket created',
+        'status_changed' => 'Status changed from ":from" to ":to"',
+        'priority_changed' => 'Priority changed from ":from" to ":to"',
+        'assigned' => 'Assigned to :name',
+        'unassigned' => 'Unassigned (was :name)',
+        'auto_closed' => 'Closed automatically after :days days resolved',
+        'system' => 'System',
+        'unknown_user' => 'Unknown user',
     ],
 
     'errors' => [
