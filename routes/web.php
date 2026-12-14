@@ -11,7 +11,7 @@ Route::put('locale', UpdateLocaleController::class)
     ->name('locale.update');
 
 Route::middleware(['auth'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
 
     Route::livewire('queue', 'pages::tickets.queue')->name('tickets.queue');
     Route::livewire('tickets', 'pages::tickets.index')->name('tickets.index');
