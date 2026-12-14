@@ -1,5 +1,7 @@
 # IT Helpdesk
 
+[![tests](https://github.com/ashammad99/helpdesk/actions/workflows/tests.yml/badge.svg)](https://github.com/ashammad99/helpdesk/actions/workflows/tests.yml)
+
 A bilingual (Arabic / English) IT support ticketing system built with Laravel 13 and Livewire 4.
 Employees report problems, the support team works them through a queue with SLA deadlines,
 and administrators manage people, categories and service levels — with every change audited.
@@ -85,6 +87,8 @@ default language and a proper right-to-left interface.
 - **Realistic demo data.** The demo seeder replays 45 days of helpdesk work through the real
   actions with the clock moved, so the demo obeys every business rule.
 - **Quality gates.** `composer test` runs Pint, Larastan (level 7) and around 400 Pest tests.
+  GitHub Actions runs them on every push and pull request, together with `composer audit`, and then
+  seeds the demo data and runs the console commands against a real MySQL server.
 
 ## Architecture
 
@@ -292,7 +296,9 @@ composer test                   # Pint (style), Larastan (types) and the Pest su
 php artisan test --compact      # tests only
 ```
 
-The tests run on in-memory SQLite and need no setup.
+The tests run on in-memory SQLite and need no setup. The CI workflow
+(`.github/workflows/tests.yml`) also checks the migrations, the demo seeder and the console commands
+on MySQL 8.
 
 ## Deploying to production
 
@@ -307,14 +313,13 @@ The tests run on in-memory SQLite and need no setup.
   `* * * * * cd /path/to/helpdesk && php artisan schedule:run >> /dev/null 2>&1`.
 - Configure a real mail service (`MAIL_*`).
 - Run `php artisan migrate --force` and `php artisan optimize` on deploy.
-- There is no public registration. Create the first administrator once with `php artisan tinker`,
-  then use **Forgot your password?** on the login page to set a password, and manage everyone else
-  from **Administration → Users**:
-  ```php
-  $admin = new App\Models\User(['name' => 'IT Admin', 'email' => 'it-admin@example.com', 'password' => Str::random(40)]);
-  $admin->forceFill(['email_verified_at' => now()])->save();
-  $admin->assignPrimaryRole(App\Enums\Role::Admin);
+- There is no public registration. Create the first administrator from the server's command line;
+  they receive an email link to choose their own password (no password is ever typed or shown):
+  ```bash
+  php artisan users:create-admin --name="IT Admin" --email=it-admin@example.com --locale=en
   ```
+  Run it without options to be asked for the name and email. The same command restores access if
+  every administrator is locked out. Manage everyone else from **Administration → Users**.
 
 ## Roadmap
 

@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       mysql:
@@ -45,9 +50,34 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Setup Application
+      # Installs dependencies, builds the front end and runs the migrations on MySQL.
+      - name: Setup application
         run: composer setup
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Check dependencies for known vulnerabilities
+        run: composer audit --locked
+
+      - name: Code style (Pint)
+        run: composer lint:check
+
+      - name: Static analysis (Larastan)
+        run: composer types:check
+
+      - name: Tests (Pest)
+        run: php artisan test
+
+      # The test suite runs on SQLite; these steps run the real actions against MySQL.
+      - name: Seed demo data on MySQL
+        env:
+          DEMO_MODE: 'true'
+        run: |
+          php artisan db:seed --force --no-interaction
+          tickets="$(php artisan tinker --execute 'echo App\Models\Ticket::count();')"
+          test "$tickets" = "60" || { echo "Expected 60 demo tickets, found $tickets"; exit 1; }
+
+      - name: Run console commands on MySQL
+        run: |
+          php artisan tickets:auto-close --no-interaction
+          php artisan users:create-admin --name="CI Admin" --email=ci-admin@example.com --locale=en --no-interaction
